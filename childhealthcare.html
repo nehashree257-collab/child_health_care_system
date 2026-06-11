@@ -1,0 +1,1138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ChildCare Health System</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --teal: #0d9488; --teal-light: #ccfbf1; --teal-dark: #0f766e;
+    --navy: #0c1a2e; --navy2: #132338; --navy3: #1e3452;
+    --sky: #38bdf8; --sky-light: #e0f2fe;
+    --rose: #f43f5e; --rose-light: #ffe4e6;
+    --amber: #f59e0b; --amber-light: #fef3c7;
+    --green: #10b981; --green-light: #d1fae5;
+    --slate: #64748b; --slate-light: #f1f5f9;
+    --white: #ffffff; --bg: #f0f7f7;
+    --card: #ffffff; --text: #0c1a2e; --muted: #64748b;
+    --border: #e2e8f0; --radius: 14px; --radius-sm: 8px;
+    --shadow: 0 2px 12px rgba(13,148,136,0.08);
+    --shadow-md: 0 8px 32px rgba(13,148,136,0.12);
+    --font-display: 'Playfair Display', Georgia, serif;
+    --font-body: 'DM Sans', system-ui, sans-serif;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; font-family: var(--font-body); background: var(--bg); color: var(--text); font-size: 15px; }
+  input, select, textarea, button { font-family: var(--font-body); }
+  button { cursor: pointer; }
+  a { text-decoration: none; }
+
+  /* ── SCROLLBAR ── */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+
+  /* ── LAYOUT ── */
+  #app { display: flex; height: 100vh; overflow: hidden; }
+
+  /* ── AUTH ── */
+  #auth-screen {
+    position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+    background: linear-gradient(135deg, #e0f7f4 0%, #f0fdf4 40%, #e0f2fe 100%);
+    z-index: 1000;
+  }
+  #auth-screen::before {
+    content: ''; position: absolute; inset: 0;
+    background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%230d9488' fill-opacity='0.05'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  }
+  .auth-card {
+    background: var(--white); border-radius: 24px; padding: 44px 40px;
+    width: 100%; max-width: 440px; position: relative;
+    box-shadow: 0 24px 80px rgba(13,148,136,0.15), 0 4px 16px rgba(0,0,0,0.06);
+    animation: slideUp 0.5s cubic-bezier(0.34,1.56,0.64,1);
+  }
+  @keyframes slideUp { from { opacity:0; transform:translateY(30px) scale(0.96); } to { opacity:1; transform:none; } }
+  .auth-logo { text-align: center; margin-bottom: 32px; }
+  .auth-logo .icon { font-size: 56px; display: block; margin-bottom: 8px; filter: drop-shadow(0 4px 8px rgba(13,148,136,0.3)); }
+  .auth-logo h1 { font-family: var(--font-display); font-size: 28px; color: var(--navy); }
+  .auth-logo p { color: var(--muted); font-size: 13px; margin-top: 4px; }
+  .auth-tabs { display: flex; border-radius: 10px; overflow: hidden; border: 2px solid var(--teal-light); margin-bottom: 28px; }
+  .auth-tab { flex: 1; padding: 11px; border: none; background: var(--teal-light); color: var(--teal-dark); font-size: 14px; font-weight: 600; transition: all 0.2s; }
+  .auth-tab.active { background: var(--teal); color: #fff; }
+
+  /* ── SIDEBAR ── */
+  #sidebar {
+    width: 260px; flex-shrink: 0; background: var(--navy);
+    display: flex; flex-direction: column; height: 100vh; overflow-y: auto;
+    border-right: 1px solid var(--navy3);
+    transition: transform 0.3s;
+  }
+  .sidebar-logo { display: flex; align-items: center; gap: 12px; padding: 24px 20px 20px; border-bottom: 1px solid var(--navy3); }
+  .sidebar-logo .logo-icon { font-size: 30px; filter: drop-shadow(0 2px 6px rgba(56,189,248,0.4)); }
+  .logo-text h2 { font-family: var(--font-display); font-size: 17px; color: #f0f9ff; line-height: 1.1; }
+  .logo-text span { font-size: 11px; color: #94a3b8; font-weight: 400; }
+  nav#main-nav { flex: 1; padding: 16px 12px; display: flex; flex-direction: column; gap: 3px; }
+  .nav-item {
+    display: flex; align-items: center; gap: 11px; padding: 11px 14px;
+    border-radius: 10px; border: none; background: transparent; color: #94a3b8;
+    font-size: 14px; font-weight: 500; width: 100%; text-align: left;
+    transition: all 0.18s; position: relative;
+  }
+  .nav-item:hover { background: rgba(56,189,248,0.08); color: #e2e8f0; }
+  .nav-item.active { background: linear-gradient(90deg, rgba(13,148,136,0.25), rgba(13,148,136,0.1)); color: #5eead4; border-left: 3px solid var(--teal); }
+  .nav-item .nav-icon { font-size: 18px; width: 22px; text-align: center; }
+  .nav-badge { margin-left: auto; background: var(--rose); color: #fff; border-radius: 20px; font-size: 11px; font-weight: 700; padding: 2px 7px; }
+  .sidebar-footer { padding: 16px; border-top: 1px solid var(--navy3); }
+  .user-pill { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+  .user-avatar-sm { width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(135deg, var(--teal), var(--sky)); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 15px; flex-shrink: 0; }
+  .user-name { font-size: 13px; font-weight: 600; color: #e2e8f0; }
+  .user-contact { font-size: 11px; color: #64748b; }
+  .btn-logout { width: 100%; padding: 8px; border-radius: 8px; border: 1px solid #334155; background: transparent; color: #94a3b8; font-size: 13px; transition: all 0.2s; }
+  .btn-logout:hover { background: rgba(244,63,94,0.1); color: var(--rose); border-color: var(--rose); }
+
+  /* ── MAIN ── */
+  #main-content { flex: 1; overflow-y: auto; background: var(--bg); }
+  .page { display: none; padding: 36px 40px; max-width: 1160px; margin: 0 auto; animation: fadeIn 0.3s ease; }
+  .page.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  .page-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 32px; }
+  .page-title { font-family: var(--font-display); font-size: 30px; color: var(--navy); line-height: 1; }
+  .page-subtitle { color: var(--muted); font-size: 14px; margin-top: 5px; }
+
+  /* ── BUTTONS ── */
+  .btn { padding: 10px 20px; border-radius: 9px; font-size: 14px; font-weight: 600; border: none; transition: all 0.18s; display: inline-flex; align-items: center; gap: 6px; }
+  .btn-primary { background: var(--teal); color: #fff; }
+  .btn-primary:hover { background: var(--teal-dark); transform: translateY(-1px); box-shadow: 0 4px 12px rgba(13,148,136,0.3); }
+  .btn-secondary { background: #fff; color: var(--slate); border: 1.5px solid var(--border); }
+  .btn-secondary:hover { border-color: var(--teal); color: var(--teal); }
+  .btn-danger { background: var(--rose-light); color: var(--rose); border: none; }
+  .btn-success { background: var(--green-light); color: #047857; border: none; }
+  .btn-sm { padding: 6px 13px; font-size: 12px; border-radius: 7px; }
+
+  /* ── FORMS ── */
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .form-grid.full { grid-template-columns: 1fr; }
+  .form-group { display: flex; flex-direction: column; gap: 6px; }
+  .form-group.span2 { grid-column: 1 / -1; }
+  label.field-label { font-size: 11px; font-weight: 700; color: var(--slate); text-transform: uppercase; letter-spacing: 0.6px; }
+  input.field, select.field, textarea.field {
+    padding: 10px 13px; border-radius: 9px; border: 1.5px solid var(--border);
+    font-size: 14px; color: var(--text); background: #fff; width: 100%; outline: none;
+    transition: border 0.2s, box-shadow 0.2s;
+  }
+  input.field:focus, select.field:focus, textarea.field:focus { border-color: var(--teal); box-shadow: 0 0 0 3px rgba(13,148,136,0.12); }
+  textarea.field { resize: vertical; min-height: 80px; }
+  .err-msg { background: var(--rose-light); color: var(--rose); padding: 10px 14px; border-radius: 8px; font-size: 13px; }
+
+  /* ── CARDS ── */
+  .card { background: var(--card); border-radius: var(--radius); padding: 24px; box-shadow: var(--shadow); }
+  .card-sm { background: var(--card); border-radius: 11px; padding: 16px; box-shadow: var(--shadow); }
+  .section-title { font-size: 16px; font-weight: 700; color: var(--navy); margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+
+  /* ── STATS ── */
+  .stats-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 16px; margin-bottom: 28px; }
+  .stat-card { background: var(--card); border-radius: var(--radius); padding: 22px 24px; display: flex; align-items: center; gap: 18px; box-shadow: var(--shadow); border-left: 4px solid transparent; transition: transform 0.2s, box-shadow 0.2s; }
+  .stat-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+  .stat-icon { font-size: 34px; }
+  .stat-value { font-size: 34px; font-weight: 800; font-family: var(--font-display); line-height: 1; }
+  .stat-label { font-size: 13px; color: var(--muted); margin-top: 2px; }
+
+  /* ── TABS ── */
+  .tab-group { display: flex; gap: 6px; margin-bottom: 20px; flex-wrap: wrap; }
+  .tab-btn { padding: 8px 18px; border-radius: 8px; border: 1.5px solid var(--border); background: #fff; color: var(--slate); font-size: 13px; font-weight: 500; transition: all 0.18s; }
+  .tab-btn:hover { border-color: var(--teal); color: var(--teal); }
+  .tab-btn.active { background: var(--teal); border-color: var(--teal); color: #fff; }
+
+  /* ── CHILDREN GRID ── */
+  .children-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; }
+  .child-card {
+    background: var(--card); border-radius: var(--radius); padding: 24px 18px;
+    display: flex; flex-direction: column; align-items: center; gap: 9px;
+    box-shadow: var(--shadow); text-align: center; cursor: pointer;
+    border: 2px solid transparent; transition: all 0.2s;
+  }
+  .child-card:hover { border-color: var(--teal); transform: translateY(-3px); box-shadow: var(--shadow-md); }
+  .child-avatar {
+    width: 56px; height: 56px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--teal), var(--sky));
+    color: #fff; display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 22px; box-shadow: 0 4px 12px rgba(13,148,136,0.3);
+  }
+  .child-name { font-weight: 700; font-size: 15px; color: var(--navy); }
+  .child-meta { font-size: 12px; color: var(--muted); }
+  .badge { padding: 3px 11px; border-radius: 20px; font-size: 11px; font-weight: 700; display: inline-block; }
+  .badge-danger { background: var(--rose-light); color: var(--rose); }
+  .badge-warning { background: var(--amber-light); color: #92400e; }
+  .badge-success { background: var(--green-light); color: #065f46; }
+  .badge-info { background: var(--sky-light); color: #0369a1; }
+
+  /* ── ALERT ITEMS ── */
+  .alert-item { padding: 11px 15px; border-radius: 9px; display: flex; align-items: center; gap: 10px; font-size: 14px; margin-bottom: 7px; }
+  .alert-danger { background: #fef2f2; border-left: 3px solid var(--rose); }
+  .alert-warning { background: var(--amber-light); border-left: 3px solid var(--amber); }
+
+  /* ── RECORDS / VACCINE ROWS ── */
+  .record-card { background: #f8fafc; border-radius: 10px; padding: 15px; margin-bottom: 10px; border-left: 3px solid var(--teal-light); }
+  .record-title { font-weight: 700; font-size: 14px; color: var(--navy); }
+  .record-meta { font-size: 12px; color: var(--muted); margin-top: 3px; }
+  .vaccine-row { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; border-radius: 10px; gap: 10px; margin-bottom: 7px; }
+  .vaccine-row.given { background: #f0fdf4; border-left: 3px solid var(--green); opacity: 0.8; }
+  .vaccine-row.overdue { background: #fef2f2; border-left: 3px solid var(--rose); }
+  .vaccine-row.upcoming { background: var(--amber-light); border-left: 3px solid var(--amber); }
+  .vaccine-row.normal { background: #f8fafc; border-left: 3px solid var(--border); }
+
+  /* ── DOCTOR CARDS ── */
+  .doctor-card { background: var(--card); border-radius: var(--radius); padding: 22px; box-shadow: var(--shadow); border-top: 3px solid var(--teal); transition: all 0.2s; }
+  .doctor-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+  .doctor-card.emergency { border-top-color: var(--rose); }
+  .doctors-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+  .doctor-avatar { width: 50px; height: 50px; border-radius: 50%; background: linear-gradient(135deg, #e0f2fe, #ccfbf1); display: flex; align-items: center; justify-content: center; font-size: 22px; }
+
+  /* ── APPOINTMENT CARDS ── */
+  .appt-card { background: #f8fafc; border-radius: 10px; padding: 15px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+
+  /* ── GROWTH / CHARTS ── */
+  .chart-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px; }
+  .chart-card { background: #f8fafc; border-radius: 12px; padding: 18px; }
+  .chart-card h5 { font-size: 14px; font-weight: 700; color: var(--navy); margin-bottom: 14px; }
+  .sparkline-wrap { width: 100%; overflow-x: auto; }
+  svg.sparkline { display: block; }
+
+  /* ── INFO GRID ── */
+  .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .info-item { background: #f8fafc; border-radius: 9px; padding: 12px; }
+  .info-label { font-size: 10px; font-weight: 700; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 4px; }
+  .info-value { font-size: 14px; font-weight: 600; color: var(--navy); }
+
+  /* ── CHILD HEADER ── */
+  .child-header { display: flex; align-items: center; gap: 18px; background: var(--card); padding: 22px; border-radius: var(--radius); box-shadow: var(--shadow); margin-bottom: 22px; }
+  .child-header .child-avatar { width: 64px; height: 64px; font-size: 26px; }
+  .child-header-info h2 { font-family: var(--font-display); font-size: 22px; color: var(--navy); }
+  .child-header-info p { font-size: 13px; color: var(--muted); margin-top: 3px; }
+
+  /* ── MODAL ── */
+  .modal-overlay { position: fixed; inset: 0; background: rgba(12,26,46,0.55); backdrop-filter: blur(2px); z-index: 500; display: flex; align-items: center; justify-content: center; padding: 20px; }
+  .modal-box { background: var(--card); border-radius: 20px; padding: 36px; width: 100%; max-width: 580px; max-height: 90vh; overflow-y: auto; box-shadow: 0 32px 80px rgba(0,0,0,0.2); animation: slideUp 0.3s cubic-bezier(0.34,1.56,0.64,1); }
+  .modal-box h3 { font-family: var(--font-display); font-size: 22px; color: var(--navy); margin-bottom: 22px; }
+
+  /* ── EMPTY STATE ── */
+  .empty-state { text-align: center; padding: 50px 20px; color: var(--muted); }
+  .empty-state .empty-icon { font-size: 52px; margin-bottom: 12px; }
+  .empty-state p { font-size: 14px; }
+
+  /* ── BMI METER ── */
+  .bmi-bar { height: 8px; border-radius: 4px; background: linear-gradient(90deg, #3b82f6, #10b981, #f59e0b, #ef4444); margin-top: 8px; position: relative; }
+  .bmi-marker { position: absolute; top: -3px; width: 14px; height: 14px; border-radius: 50%; background: var(--navy); border: 2px solid #fff; transform: translateX(-50%); box-shadow: 0 2px 4px rgba(0,0,0,0.3); transition: left 0.5s; }
+
+  /* ── TOPBAR (mobile) ── */
+  .topbar { display: none; background: var(--navy); padding: 14px 18px; align-items: center; justify-content: space-between; }
+  .topbar-title { font-family: var(--font-display); color: #f0f9ff; font-size: 16px; }
+  .hamburger { background: none; border: none; color: #94a3b8; font-size: 22px; }
+
+  /* ── PILL TAGS ── */
+  .pill { padding: 3px 11px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+  .pill-green { background: var(--green-light); color: #065f46; }
+  .pill-red { background: var(--rose-light); color: var(--rose); }
+  .pill-blue { background: var(--sky-light); color: #0369a1; }
+
+  /* ── BACK BTN ── */
+  .back-btn { background: none; border: none; color: var(--teal); font-size: 14px; font-weight: 600; padding: 0; margin-bottom: 18px; display: flex; align-items: center; gap: 5px; }
+  .back-btn:hover { color: var(--teal-dark); }
+
+  /* ── PRINT / SECTION DIVIDER ── */
+  .section-card { background: var(--card); border-radius: var(--radius); padding: 24px; margin-bottom: 20px; box-shadow: var(--shadow); }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 900px) {
+    #sidebar { position: fixed; left: -260px; z-index: 400; transition: left 0.3s; }
+    #sidebar.open { left: 0; }
+    .topbar { display: flex; }
+    .page { padding: 24px 18px; }
+    .form-grid { grid-template-columns: 1fr; }
+    .chart-grid { grid-template-columns: 1fr; }
+    .info-grid { grid-template-columns: 1fr; }
+    .children-grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
+  }
+  @media (max-width: 600px) {
+    .stats-grid { grid-template-columns: 1fr 1fr; }
+    .doctors-grid { grid-template-columns: 1fr; }
+    .modal-box { padding: 24px 18px; }
+  }
+</style>
+</head>
+<body>
+
+<div id="auth-screen">
+  <div class="auth-card">
+    <div class="auth-logo">
+      <span class="icon">🏥</span>
+      <h1>ChildCare Health</h1>
+      <p>Comprehensive Child Health Management System</p>
+    </div>
+    <div class="auth-tabs">
+      <button class="auth-tab active" onclick="switchAuthTab('login')">Login</button>
+      <button class="auth-tab" onclick="switchAuthTab('register')">Register</button>
+    </div>
+    <div id="auth-form" style="display:flex;flex-direction:column;gap:14px;">
+      <div id="reg-name-group" style="display:none;">
+        <label class="field-label">Full Name *</label>
+        <input class="field" id="auth-name" placeholder="Your full name" />
+      </div>
+      <div>
+        <label class="field-label">Email Address</label>
+        <input class="field" id="auth-email" type="email" placeholder="you@example.com" />
+      </div>
+      <div>
+        <label class="field-label">Phone Number</label>
+        <input class="field" id="auth-phone" placeholder="+91 XXXXXXXXXX" />
+      </div>
+      <div>
+        <label class="field-label">Password *</label>
+        <input class="field" id="auth-pass" type="password" placeholder="••••••••" />
+      </div>
+      <div id="auth-err" class="err-msg" style="display:none;"></div>
+      <button class="btn btn-primary" id="auth-submit-btn" onclick="handleAuth()" style="width:100%;justify-content:center;padding:12px;">Login</button>
+    </div>
+  </div>
+</div>
+
+<div class="topbar" id="topbar">
+  <button class="hamburger" onclick="toggleSidebar()">☰</button>
+  <span class="topbar-title">🏥 ChildCare</span>
+  <div style="width:32px"></div>
+</div>
+
+<div id="app" style="display:none;">
+  <aside id="sidebar">
+    <div class="sidebar-logo">
+      <span class="logo-icon">🏥</span>
+      <div class="logo-text">
+        <h2>ChildCare</h2>
+        <span>Health System</span>
+      </div>
+    </div>
+    <nav id="main-nav">
+      <button class="nav-item active" data-page="dashboard" onclick="navigate('dashboard')"><span class="nav-icon">🏠</span> Dashboard</button>
+      <button class="nav-item" data-page="children" onclick="navigate('children')"><span class="nav-icon">👶</span> Children</button>
+      <button class="nav-item" data-page="vaccines" onclick="navigate('vaccines')"><span class="nav-icon">💉</span> Vaccinations <span id="vaccine-badge" class="nav-badge" style="display:none;">0</span></button>
+      <button class="nav-item" data-page="health" onclick="navigate('health')"><span class="nav-icon">📊</span> Health Records</button>
+      <button class="nav-item" data-page="doctors" onclick="navigate('doctors')"><span class="nav-icon">👨‍⚕️</span> Doctors</button>
+      <button class="nav-item" data-page="appointments" onclick="navigate('appointments')"><span class="nav-icon">📅</span> Appointments</button>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-pill">
+        <div class="user-avatar-sm" id="user-avatar">U</div>
+        <div>
+          <div class="user-name" id="user-name-display">User</div>
+          <div class="user-contact" id="user-contact-display">—</div>
+        </div>
+      </div>
+      <button class="btn-logout" onclick="logout()">🚪 Sign Out</button>
+    </div>
+  </aside>
+
+  <main id="main-content">
+    <!-- DASHBOARD -->
+    <div class="page active" id="page-dashboard">
+      <div class="page-header">
+        <div><h1 class="page-title">Dashboard</h1><p class="page-subtitle">Overview of all children's health</p></div>
+      </div>
+      <div class="stats-grid" id="dash-stats"></div>
+      <div id="dash-alerts"></div>
+      <div class="section-card">
+        <div class="section-title">👶 Children Overview</div>
+        <div class="children-grid" id="dash-children-grid"></div>
+      </div>
+    </div>
+
+    <!-- CHILDREN -->
+    <div class="page" id="page-children">
+      <div class="page-header">
+        <div><h1 class="page-title">Children</h1><p class="page-subtitle">Manage all children profiles</p></div>
+        <button class="btn btn-primary" onclick="openAddChildModal()">+ Add Child</button>
+      </div>
+      <div id="children-list-view">
+        <div class="children-grid" id="children-grid"></div>
+      </div>
+      <div id="child-detail-view" style="display:none;"></div>
+    </div>
+
+    <!-- VACCINES -->
+    <div class="page" id="page-vaccines">
+      <div class="page-header">
+        <div><h1 class="page-title">Vaccinations</h1><p class="page-subtitle">Track vaccination schedule and reminders</p></div>
+      </div>
+      <div class="section-card" style="margin-bottom:20px;">
+        <div class="form-group" style="max-width:320px;">
+          <label class="field-label">Select Child</label>
+          <select class="field" id="vaccine-child-select" onchange="renderVaccinePage()"><option value="">-- Select a child --</option></select>
+        </div>
+      </div>
+      <div id="vaccine-content"></div>
+    </div>
+
+    <!-- HEALTH RECORDS -->
+    <div class="page" id="page-health">
+      <div class="page-header">
+        <div><h1 class="page-title">Health Records</h1><p class="page-subtitle">Physical & Mental health tracking with growth charts</p></div>
+      </div>
+      <div class="section-card" style="margin-bottom:20px;">
+        <div class="form-group" style="max-width:320px;">
+          <label class="field-label">Select Child</label>
+          <select class="field" id="health-child-select" onchange="renderHealthPage()"><option value="">-- Select a child --</option></select>
+        </div>
+      </div>
+      <div id="health-content"></div>
+    </div>
+
+    <!-- DOCTORS -->
+    <div class="page" id="page-doctors">
+      <div class="page-header">
+        <div><h1 class="page-title">Doctors</h1><p class="page-subtitle">Find pediatric specialists — emergency contacts highlighted</p></div>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px;align-items:center;">
+        <input class="field" id="doc-search" placeholder="🔍 Search doctors or speciality..." style="flex:1;min-width:200px;" oninput="renderDoctors()" />
+        <div class="tab-group" style="margin-bottom:0;">
+          <button class="tab-btn active" onclick="setDocFilter('all', this)">All</button>
+          <button class="tab-btn" onclick="setDocFilter('available', this)">Available Now</button>
+          <button class="tab-btn" onclick="setDocFilter('emergency', this)">🚨 Emergency</button>
+        </div>
+      </div>
+      <div class="doctors-grid" id="doctors-grid"></div>
+    </div>
+
+    <!-- APPOINTMENTS -->
+    <div class="page" id="page-appointments">
+      <div class="page-header">
+        <div><h1 class="page-title">Appointments</h1><p class="page-subtitle">Book and manage doctor appointments</p></div>
+      </div>
+      <div class="section-card" style="margin-bottom:20px;">
+        <div class="section-title">📅 Book New Appointment</div>
+        <div class="form-grid" id="appt-form-grid"></div>
+        <button class="btn btn-primary" style="margin-top:18px;" onclick="bookAppointment()">Book Appointment</button>
+      </div>
+      <div id="appointments-list"></div>
+    </div>
+  </main>
+</div>
+
+<!-- ADD CHILD MODAL -->
+<div class="modal-overlay" id="add-child-modal" style="display:none;" onclick="closeModal(event,'add-child-modal')">
+  <div class="modal-box">
+    <h3>👶 Add New Child</h3>
+    <div class="form-grid">
+      <div class="form-group">
+        <label class="field-label">Child's Full Name *</label>
+        <input class="field" id="nc-name" placeholder="e.g. Aarav Sharma" />
+      </div>
+      <div class="form-group">
+        <label class="field-label">Date of Birth *</label>
+        <input class="field" id="nc-dob" type="date" />
+      </div>
+      <div class="form-group">
+        <label class="field-label">Gender</label>
+        <select class="field" id="nc-gender"><option>Male</option><option>Female</option><option>Other</option></select>
+      </div>
+      <div class="form-group">
+        <label class="field-label">Blood Group</label>
+        <select class="field" id="nc-blood"><option value="">Select</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option><option>O+</option><option>O-</option></select>
+      </div>
+      <div class="form-group">
+        <label class="field-label">Weight (kg)</label>
+        <input class="field" id="nc-weight" type="number" step="0.1" placeholder="e.g. 12.5" />
+      </div>
+      <div class="form-group">
+        <label class="field-label">Height (cm)</label>
+        <input class="field" id="nc-height" type="number" step="0.5" placeholder="e.g. 85" />
+      </div>
+      <div class="form-group span2">
+        <label class="field-label">Known Allergies</label>
+        <input class="field" id="nc-allergies" placeholder="e.g. Penicillin, peanuts" />
+      </div>
+      <div class="form-group span2">
+        <label class="field-label">Additional Notes</label>
+        <textarea class="field" id="nc-notes" placeholder="Any other health notes..."></textarea>
+      </div>
+    </div>
+    <div id="add-child-err" class="err-msg" style="display:none;margin-top:12px;"></div>
+    <div style="display:flex;gap:10px;margin-top:20px;">
+      <button class="btn btn-primary" onclick="saveNewChild()">Save Child</button>
+      <button class="btn btn-secondary" onclick="document.getElementById('add-child-modal').style.display='none'">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════════════════════
+// DATA & HELPERS
+// ═══════════════════════════════════════════════════════════════════════════
+const VACCINE_SCHEDULE = [
+  { vaccine:"BCG", ageMonths:0, desc:"Tuberculosis protection" },
+  { vaccine:"Hepatitis B (1st)", ageMonths:0, desc:"Liver disease protection" },
+  { vaccine:"OPV-0", ageMonths:0, desc:"Oral Polio Vaccine - Birth dose" },
+  { vaccine:"OPV-1 + IPV", ageMonths:1.5, desc:"Polio protection" },
+  { vaccine:"Pentavalent-1", ageMonths:1.5, desc:"DTP + Hib + HepB" },
+  { vaccine:"PCV-1", ageMonths:1.5, desc:"Pneumococcal Conjugate" },
+  { vaccine:"Rotavirus-1", ageMonths:1.5, desc:"Rotavirus Diarrhea protection" },
+  { vaccine:"OPV-2", ageMonths:3.5, desc:"Polio protection" },
+  { vaccine:"Pentavalent-2", ageMonths:3.5, desc:"DTP + Hib + HepB booster" },
+  { vaccine:"PCV-2", ageMonths:3.5, desc:"Pneumococcal booster" },
+  { vaccine:"Rotavirus-2", ageMonths:3.5, desc:"Rotavirus booster" },
+  { vaccine:"OPV-3 + IPV-2", ageMonths:4, desc:"Polio booster" },
+  { vaccine:"Pentavalent-3", ageMonths:4, desc:"DTP + Hib + HepB 3rd dose" },
+  { vaccine:"PCV-3", ageMonths:4, desc:"Pneumococcal 3rd dose" },
+  { vaccine:"Hepatitis A (1st)", ageMonths:12, desc:"Liver disease protection" },
+  { vaccine:"MMR-1", ageMonths:12, desc:"Measles, Mumps, Rubella" },
+  { vaccine:"Varicella-1", ageMonths:12, desc:"Chickenpox protection" },
+  { vaccine:"PCV Booster", ageMonths:15, desc:"Pneumococcal booster" },
+  { vaccine:"MMR-2", ageMonths:15, desc:"MMR booster" },
+  { vaccine:"Varicella-2", ageMonths:15, desc:"Chickenpox booster" },
+  { vaccine:"Hepatitis A (2nd)", ageMonths:18, desc:"Hepatitis A booster" },
+  { vaccine:"DTP Booster", ageMonths:18, desc:"DTP booster dose" },
+  { vaccine:"OPV Booster", ageMonths:18, desc:"Polio booster" },
+  { vaccine:"Typhoid", ageMonths:24, desc:"Typhoid fever protection" },
+  { vaccine:"DTP 2nd Booster", ageMonths:60, desc:"DTP 2nd booster" },
+  { vaccine:"OPV 2nd Booster", ageMonths:60, desc:"Polio 2nd booster" },
+  { vaccine:"Tdap / HPV", ageMonths:132, desc:"Tetanus + HPV (11 years)" },
+];
+
+const DOCTORS = [
+  { id:1, name:"Dr. Priya Sharma", spec:"Pediatrician", hospital:"Apollo Children's Hospital", rating:4.9, available:true, emergency:true, phone:"+91-9876543210" },
+  { id:2, name:"Dr. Rahul Mehta", spec:"Pediatric Neurologist", hospital:"Fortis Hospital", rating:4.7, available:true, emergency:false, phone:"+91-9871234567" },
+  { id:3, name:"Dr. Anita Rao", spec:"Child Psychiatrist", hospital:"NIMHANS", rating:4.8, available:false, emergency:false, phone:"+91-9865432190" },
+  { id:4, name:"Dr. Suresh Kumar", spec:"Pediatric Surgeon", hospital:"Manipal Hospital", rating:4.6, available:true, emergency:true, phone:"+91-9812345678" },
+  { id:5, name:"Dr. Meena Patel", spec:"Neonatologist", hospital:"Rainbow Children's Hospital", rating:4.9, available:true, emergency:true, phone:"+91-9823456789" },
+  { id:6, name:"Dr. Vikram Nair", spec:"Pediatric Cardiologist", hospital:"Narayana Health", rating:4.7, available:false, emergency:false, phone:"+91-9834567890" },
+];
+
+const genId = () => Math.random().toString(36).slice(2,10);
+const todayStr = () => new Date().toISOString().split("T")[0];
+const sv = (k,v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch{} };
+const ld = (k,d) => { try { const v=localStorage.getItem(k); return v?JSON.parse(v):d; } catch{return d;} };
+
+function monthsFromDOB(dob) {
+  if (!dob) return 0;
+  const d=new Date(dob), n=new Date();
+  return (n.getFullYear()-d.getFullYear())*12+(n.getMonth()-d.getMonth());
+}
+function ageStr(dob) {
+  const m=monthsFromDOB(dob);
+  if (m<12) return `${m} months`;
+  return `${Math.floor(m/12)} yrs ${m%12} mo`;
+}
+function calcBMI(w,h) { return h>0?(w/((h/100)**2)).toFixed(1):"-"; }
+function ageAtMonths(m) { return m<12?`${m} mo`:`${(m/12).toFixed(m%12===0?0:1)} yr`; }
+
+function getOverdue(dob, given=[]) {
+  const m=monthsFromDOB(dob);
+  return VACCINE_SCHEDULE.filter(v=>v.ageMonths<m&&!given.includes(v.vaccine));
+}
+function getUpcoming(dob, given=[]) {
+  const m=monthsFromDOB(dob);
+  return VACCINE_SCHEDULE.filter(v=>v.ageMonths>=m&&v.ageMonths<=m+3&&!given.includes(v.vaccine));
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════════════════════════════════
+let currentUser = ld("chc_user", null);
+let children = ld("chc_children", []);
+let appointments = ld("chc_appts", []);
+let selectedChildId = null;
+let authMode = "login";
+let docFilter = "all";
+let healthTab = "physical";
+let childDetailTab = "profile";
+
+function saveChildren() { sv("chc_children", children); }
+function saveAppts() { sv("chc_appts", appointments); }
+function getChild(id) { return children.find(c=>c.id===id); }
+function updateChild(updated) {
+  children = children.map(c=>c.id===updated.id?updated:c);
+  saveChildren();
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// AUTH
+// ═══════════════════════════════════════════════════════════════════════════
+function switchAuthTab(mode) {
+  authMode = mode;
+  document.querySelectorAll(".auth-tab").forEach((t,i)=>t.classList.toggle("active",i===(mode==="login"?0:1)));
+  document.getElementById("reg-name-group").style.display = mode==="register"?"block":"none";
+  document.getElementById("auth-submit-btn").textContent = mode==="login"?"Login":"Create Account";
+  document.getElementById("auth-err").style.display="none";
+}
+function showAuthErr(msg) {
+  const el=document.getElementById("auth-err");
+  el.textContent=msg; el.style.display="block";
+}
+function handleAuth() {
+  const email=document.getElementById("auth-email").value.trim();
+  const phone=document.getElementById("auth-phone").value.trim();
+  const pass=document.getElementById("auth-pass").value;
+  const name=document.getElementById("auth-name").value.trim();
+  const users=ld("chc_users",[]);
+  document.getElementById("auth-err").style.display="none";
+  if (authMode==="register") {
+    if (!name||(!email&&!phone)||!pass) return showAuthErr("Please fill all required fields.");
+    if (users.find(u=>u.email===email||u.phone===phone)) return showAuthErr("Account already exists.");
+    const u={id:genId(),name,email,phone,password:pass};
+    sv("chc_users",[...users,u]);
+    loginAs(u);
+  } else {
+    const u=users.find(u=>(u.email===email||u.phone===phone)&&u.password===pass);
+    if (!u) return showAuthErr("Invalid credentials. Please check email/phone and password.");
+    loginAs(u);
+  }
+}
+function loginAs(u) {
+  currentUser=u; sv("chc_user",u);
+  document.getElementById("auth-screen").style.display="none";
+  document.getElementById("app").style.display="flex";
+  document.getElementById("topbar").style.display="flex";
+  document.getElementById("user-avatar").textContent=u.name[0].toUpperCase();
+  document.getElementById("user-name-display").textContent=u.name;
+  document.getElementById("user-contact-display").textContent=u.email||u.phone;
+  initApp();
+}
+function logout() {
+  currentUser=null; sv("chc_user",null);
+  document.getElementById("app").style.display="none";
+  document.getElementById("topbar").style.display="none";
+  document.getElementById("auth-screen").style.display="flex";
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════════════════════════════════════════
+function navigate(page) {
+  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+  document.querySelectorAll(".nav-item").forEach(n=>n.classList.remove("active"));
+  document.getElementById("page-"+page).classList.add("active");
+  document.querySelector(`[data-page="${page}"]`).classList.add("active");
+  if(window.innerWidth<900) document.getElementById("sidebar").classList.remove("open");
+  if(page==="dashboard") renderDashboard();
+  else if(page==="children") renderChildrenPage();
+  else if(page==="vaccines") renderVaccineSelects();
+  else if(page==="health") renderHealthSelects();
+  else if(page==="doctors") renderDoctors();
+  else if(page==="appointments") renderAppointmentsPage();
+}
+function toggleSidebar() { document.getElementById("sidebar").classList.toggle("open"); }
+
+// ═══════════════════════════════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════════════════════════════
+function initApp() {
+  navigate("dashboard");
+  updateVaccineBadge();
+}
+function updateVaccineBadge() {
+  const total=children.reduce((s,c)=>s+getOverdue(c.dob,c.vaccinesGiven||[]).length,0);
+  const badge=document.getElementById("vaccine-badge");
+  badge.style.display=total>0?"inline":"none";
+  badge.textContent=total;
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// DASHBOARD
+// ═══════════════════════════════════════════════════════════════════════════
+function renderDashboard() {
+  const totalOverdue=children.reduce((s,c)=>s+getOverdue(c.dob,c.vaccinesGiven||[]).length,0);
+  const totalUpcoming=children.reduce((s,c)=>s+getUpcoming(c.dob,c.vaccinesGiven||[]).length,0);
+  const totalRecords=children.reduce((s,c)=>s+(c.healthRecords?.length||0)+(c.mentalRecords?.length||0),0);
+
+  document.getElementById("dash-stats").innerHTML=`
+    ${statCard("👶",children.length,"Total Children","var(--teal)")}
+    ${statCard("🚨",totalOverdue,"Overdue Vaccines","var(--rose)")}
+    ${statCard("💉",totalUpcoming,"Due This Month","var(--amber)")}
+    ${statCard("📋",totalRecords,"Health Records","var(--sky)")}
+  `;
+
+  const alerts=children.flatMap(c=>[
+    ...getOverdue(c.dob,c.vaccinesGiven||[]).map(v=>({type:"overdue",child:c.name,vaccine:v.vaccine})),
+    ...getUpcoming(c.dob,c.vaccinesGiven||[]).map(v=>({type:"upcoming",child:c.name,vaccine:v.vaccine}))
+  ]);
+
+  if(alerts.length) {
+    document.getElementById("dash-alerts").innerHTML=`
+      <div class="section-card" style="margin-bottom:20px;">
+        <div class="section-title">🔔 Alerts & Reminders</div>
+        ${alerts.slice(0,8).map(a=>`
+          <div class="alert-item ${a.type==="overdue"?"alert-danger":"alert-warning"}">
+            <span>${a.type==="overdue"?"🚨":"📅"}</span>
+            <span><strong>${a.child}</strong> — ${a.vaccine} is <strong>${a.type==="overdue"?"OVERDUE":"due soon"}</strong></span>
+          </div>`).join("")}
+      </div>`;
+  } else {
+    document.getElementById("dash-alerts").innerHTML="";
+  }
+
+  const grid=document.getElementById("dash-children-grid");
+  if(!children.length) { grid.innerHTML=`<div class="empty-state" style="grid-column:1/-1;"><div class="empty-icon">👶</div><p>No children added yet. <a href="#" style="color:var(--teal);" onclick="navigate('children')">Add a child</a></p></div>`; return; }
+  grid.innerHTML=children.map(c=>{
+    const od=getOverdue(c.dob,c.vaccinesGiven||[]).length;
+    return `<div class="child-card" onclick="openChildFromDash('${c.id}')">
+      <div class="child-avatar">${c.name[0].toUpperCase()}</div>
+      <div class="child-name">${c.name}</div>
+      <div class="child-meta">${ageStr(c.dob)} · ${c.gender}</div>
+      ${c.weight&&c.height?`<div class="child-meta">BMI: ${calcBMI(c.weight,c.height)}</div>`:""}
+      ${od>0?`<span class="badge badge-danger">${od} overdue</span>`:""}
+    </div>`;
+  }).join("");
+}
+function statCard(icon,val,label,color) {
+  return `<div class="stat-card" style="border-left-color:${color}"><span class="stat-icon">${icon}</span><div><div class="stat-value" style="color:${color}">${val}</div><div class="stat-label">${label}</div></div></div>`;
+}
+function openChildFromDash(id) { selectedChildId=id; navigate("children"); }
+
+// ═══════════════════════════════════════════════════════════════════════════
+// CHILDREN PAGE
+// ═══════════════════════════════════════════════════════════════════════════
+function renderChildrenPage() {
+  if(selectedChildId) {
+    document.getElementById("children-list-view").style.display="none";
+    document.getElementById("child-detail-view").style.display="block";
+    renderChildDetail(selectedChildId);
+  } else {
+    document.getElementById("children-list-view").style.display="block";
+    document.getElementById("child-detail-view").style.display="none";
+    renderChildrenGrid();
+  }
+}
+function renderChildrenGrid() {
+  const grid=document.getElementById("children-grid");
+  if(!children.length) { grid.innerHTML=`<div class="empty-state" style="grid-column:1/-1;"><div class="empty-icon">👶</div><p>No children yet. Click "+ Add Child" to begin.</p></div>`; return; }
+  grid.innerHTML=children.map(c=>`
+    <div class="child-card" onclick="openChild('${c.id}')">
+      <div class="child-avatar">${c.name[0].toUpperCase()}</div>
+      <div class="child-name">${c.name}</div>
+      <div class="child-meta">${ageStr(c.dob)} · ${c.gender}</div>
+      <div class="child-meta">Blood: ${c.bloodGroup||"N/A"}</div>
+    </div>`).join("");
+}
+function openChild(id) { selectedChildId=id; childDetailTab="profile"; renderChildrenPage(); }
+function backToChildrenList() { selectedChildId=null; renderChildrenPage(); }
+
+function renderChildDetail(id) {
+  const c=getChild(id); if(!c) return;
+  const view=document.getElementById("child-detail-view");
+  const m=monthsFromDOB(c.dob);
+  view.innerHTML=`
+    <button class="back-btn" onclick="backToChildrenList()">← Back to Children</button>
+    <div class="child-header">
+      <div class="child-avatar" style="width:64px;height:64px;font-size:26px;">${c.name[0].toUpperCase()}</div>
+      <div class="child-header-info">
+        <h2>${c.name}</h2>
+        <p>${ageStr(c.dob)} · ${c.gender} · Blood: ${c.bloodGroup||"N/A"}</p>
+        ${c.weight&&c.height?`<p>Weight: ${c.weight}kg · Height: ${c.height}cm · BMI: ${calcBMI(c.weight,c.height)}</p>`:""}
+      </div>
+    </div>
+    <div class="tab-group">
+      <button class="tab-btn ${childDetailTab==="profile"?"active":""}" onclick="setChildTab('profile','${id}')">👤 Profile</button>
+      <button class="tab-btn ${childDetailTab==="records"?"active":""}" onclick="setChildTab('records','${id}')">📋 Health Records</button>
+      <button class="tab-btn ${childDetailTab==="growth"?"active":""}" onclick="setChildTab('growth','${id}')">📈 Growth</button>
+    </div>
+    <div id="child-tab-content"></div>`;
+  renderChildTab(id);
+}
+function setChildTab(tab,id) { childDetailTab=tab; renderChildDetail(id); }
+function renderChildTab(id) {
+  const c=getChild(id);
+  const el=document.getElementById("child-tab-content");
+  if(childDetailTab==="profile") el.innerHTML=profileTabHTML(c);
+  else if(childDetailTab==="records") el.innerHTML=recordsTabHTML(c);
+  else if(childDetailTab==="growth") el.innerHTML=growthTabHTML(c);
+}
+
+// ── PROFILE TAB ──
+function profileTabHTML(c) {
+  return `<div class="section-card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+      <div class="section-title" style="margin-bottom:0;">Personal Information</div>
+      <button class="btn btn-secondary btn-sm" onclick="openEditChildModal('${c.id}')">✏️ Edit</button>
+    </div>
+    <div class="info-grid">
+      ${[["Name",c.name],["Date of Birth",c.dob],["Age",ageStr(c.dob)],["Gender",c.gender],["Blood Group",c.bloodGroup||"N/A"],["Weight",c.weight?c.weight+"kg":"N/A"],["Height",c.height?c.height+"cm":"N/A"],["BMI",calcBMI(c.weight,c.height)],["Allergies",c.allergies||"None"],["Notes",c.notes||"—"]].map(([k,v])=>`
+      <div class="info-item"><div class="info-label">${k}</div><div class="info-value">${v}</div></div>`).join("")}
+    </div>
+  </div>`;
+}
+
+// ── RECORDS TAB ──
+let recordSubTab="physical";
+function recordsTabHTML(c) {
+  const physical=c.healthRecords||[];
+  const mental=c.mentalRecords||[];
+  return `<div class="section-card">
+    <div class="tab-group">
+      <button class="tab-btn ${recordSubTab==="physical"?"active":""}" onclick="setRecordTab('physical','${c.id}')">🩺 Physical Health</button>
+      <button class="tab-btn ${recordSubTab==="mental"?"active":""}" onclick="setRecordTab('mental','${c.id}')">🧠 Mental Health</button>
+    </div>
+    <div class="section-title">Add ${recordSubTab==="physical"?"Physical":"Mental"} Health Record</div>
+    <div class="form-grid">
+      <div class="form-group"><label class="field-label">Date</label><input class="field" id="rec-date" type="date" value="${todayStr()}"></div>
+      <div class="form-group"><label class="field-label">Title *</label><input class="field" id="rec-title" placeholder="e.g. Annual checkup"></div>
+      <div class="form-group"><label class="field-label">Doctor</label><input class="field" id="rec-doctor" placeholder="Doctor name"></div>
+      <div class="form-group"><label class="field-label">Diagnosis</label><input class="field" id="rec-diagnosis" placeholder="Diagnosis"></div>
+      <div class="form-group span2"><label class="field-label">Description / Notes</label><textarea class="field" id="rec-desc" placeholder="Detailed notes..."></textarea></div>
+    </div>
+    <button class="btn btn-primary btn-sm" style="margin-top:14px;" onclick="addRecord('${c.id}')">Add Record</button>
+    <div style="margin-top:24px;">
+      ${(recordSubTab==="physical"?physical:mental).length===0?`<div class="empty-state"><p>No ${recordSubTab} records yet.</p></div>`
+        :(recordSubTab==="physical"?physical:mental).map(r=>`
+        <div class="record-card">
+          <div style="display:flex;justify-content:space-between;"><div class="record-title">${r.title}</div><span class="child-meta">${r.date}</span></div>
+          ${r.doctor?`<div class="record-meta">👨‍⚕️ ${r.doctor}</div>`:""}
+          ${r.diagnosis?`<div class="record-meta" style="color:var(--rose);">🔍 ${r.diagnosis}</div>`:""}
+          ${r.desc?`<div class="record-meta" style="margin-top:6px;">${r.desc}</div>`:""}
+        </div>`).join("")}
+    </div>
+  </div>`;
+}
+function setRecordTab(tab,id) { recordSubTab=tab; renderChildDetail(id); }
+function addRecord(childId) {
+  const c=getChild(childId);
+  const title=document.getElementById("rec-title").value.trim();
+  if(!title) return;
+  const rec={id:genId(),date:document.getElementById("rec-date").value,title,doctor:document.getElementById("rec-doctor").value,diagnosis:document.getElementById("rec-diagnosis").value,desc:document.getElementById("rec-desc").value};
+  const updated={...c};
+  if(recordSubTab==="physical") updated.healthRecords=[...(c.healthRecords||[]),rec];
+  else updated.mentalRecords=[...(c.mentalRecords||[]),rec];
+  updateChild(updated);
+  renderChildDetail(childId);
+}
+
+// ── GROWTH TAB ──
+function growthTabHTML(c) {
+  const wH=c.weightHistory||[]; const hH=c.heightHistory||[];
+  const bmiVal=calcBMI(c.weight,c.height);
+  const bmiNum=parseFloat(bmiVal);
+  const bmiPct=isNaN(bmiNum)?50:Math.min(100,Math.max(0,(bmiNum-10)/30*100));
+  const bmiStatus=isNaN(bmiNum)?"N/A":bmiNum<14?"⚠️ Underweight":bmiNum<18?"✅ Normal":bmiNum<25?"✅ Healthy":"⚠️ Overweight";
+  return `<div class="section-card">
+    <div class="section-title">Add Measurement</div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-bottom:28px;">
+      <div class="form-group"><label class="field-label">Date</label><input class="field" id="g-date" type="date" value="${todayStr()}" style="width:150px;"></div>
+      <div class="form-group"><label class="field-label">Weight (kg)</label><input class="field" id="g-weight" type="number" step="0.1" placeholder="12.5" style="width:120px;"></div>
+      <div class="form-group"><label class="field-label">Height (cm)</label><input class="field" id="g-height" type="number" step="0.5" placeholder="85" style="width:120px;"></div>
+      <button class="btn btn-primary" onclick="addMeasurement('${c.id}')">Save</button>
+    </div>
+    <div class="chart-grid">
+      <div class="chart-card">
+        <h5>⚖️ Weight History</h5>
+        ${sparklineSVG(wH,"#3b82f6","kg")}
+        <div style="font-size:12px;color:var(--muted);margin-top:8px;">Current: <strong>${c.weight||"—"} kg</strong></div>
+      </div>
+      <div class="chart-card">
+        <h5>📏 Height History</h5>
+        ${sparklineSVG(hH,"#10b981","cm")}
+        <div style="font-size:12px;color:var(--muted);margin-top:8px;">Current: <strong>${c.height||"—"} cm</strong></div>
+      </div>
+    </div>
+    ${c.weight&&c.height?`<div class="chart-card" style="margin-top:16px;">
+      <h5>📊 BMI Analysis</h5>
+      <div style="font-size:38px;font-weight:800;color:var(--teal);font-family:var(--font-display);">${bmiVal}</div>
+      <div style="font-size:14px;color:var(--slate);margin-bottom:10px;">${bmiStatus}</div>
+      <div class="bmi-bar"><div class="bmi-marker" style="left:${bmiPct}%"></div></div>
+      <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--muted);margin-top:4px;"><span>10</span><span>18.5</span><span>25</span><span>40</span></div>
+    </div>`:""}
+  </div>`;
+}
+function sparklineSVG(data,color,unit) {
+  if(!data||data.length<2) return `<p style="color:var(--muted);font-size:13px;">Not enough data points yet.</p>`;
+  const W=280,H=70;
+  const vals=data.map(d=>d.value);
+  const min=Math.min(...vals),max=Math.max(...vals),range=max-min||1;
+  const pts=vals.map((v,i)=>`${(i/(vals.length-1))*W},${H-((v-min)/range)*H}`).join(" ");
+  const dots=vals.map((v,i)=>`<circle cx="${(i/(vals.length-1))*W}" cy="${H-((v-min)/range)*H}" r="4" fill="${color}"/>`).join("");
+  return `<svg class="sparkline" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" style="overflow:visible;">
+    <defs><linearGradient id="g${color.replace('#','')}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${color}" stop-opacity="0.2"/><stop offset="100%" stop-color="${color}" stop-opacity="0"/></linearGradient></defs>
+    <polyline fill="none" stroke="${color}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" points="${pts}"/>
+    ${dots}
+  </svg>
+  <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--muted);margin-top:4px;"><span>${data[0]?.date}</span><span>${data[data.length-1]?.date}</span></div>`;
+}
+function addMeasurement(childId) {
+  const c=getChild(childId);
+  const w=document.getElementById("g-weight").value;
+  const h=document.getElementById("g-height").value;
+  const date=document.getElementById("g-date").value;
+  const updated={...c};
+  if(w) { updated.weight=parseFloat(w); updated.weightHistory=[...(c.weightHistory||[]),{date,value:parseFloat(w)}]; }
+  if(h) { updated.height=parseFloat(h); updated.heightHistory=[...(c.heightHistory||[]),{date,value:parseFloat(h)}]; }
+  updateChild(updated);
+  renderChildDetail(childId);
+}
+
+// ── ADD / EDIT CHILD MODAL ──
+function openAddChildModal() {
+  ["nc-name","nc-dob","nc-weight","nc-height","nc-allergies","nc-notes"].forEach(id=>document.getElementById(id).value="");
+  document.getElementById("nc-gender").value="Male";
+  document.getElementById("nc-blood").value="";
+  document.getElementById("add-child-modal").style.display="flex";
+}
+function openEditChildModal(id) {
+  const c=getChild(id);
+  document.getElementById("nc-name").value=c.name;
+  document.getElementById("nc-dob").value=c.dob;
+  document.getElementById("nc-gender").value=c.gender;
+  document.getElementById("nc-blood").value=c.bloodGroup||"";
+  document.getElementById("nc-weight").value=c.weight||"";
+  document.getElementById("nc-height").value=c.height||"";
+  document.getElementById("nc-allergies").value=c.allergies||"";
+  document.getElementById("nc-notes").value=c.notes||"";
+  document.getElementById("add-child-modal").style.display="flex";
+  // reuse modal but tag it for edit
+  document.querySelector("#add-child-modal .modal-box h3").textContent="✏️ Edit Child Profile";
+  document.querySelector("#add-child-modal .btn-primary").setAttribute("onclick",`saveEditChild('${id}')`);
+}
+function closeModal(e,id) { if(e.target.classList.contains("modal-overlay")) document.getElementById(id).style.display="none"; }
+function saveNewChild() {
+  const name=document.getElementById("nc-name").value.trim();
+  const dob=document.getElementById("nc-dob").value;
+  if(!name||!dob) { document.getElementById("add-child-err").textContent="Name and Date of Birth are required."; document.getElementById("add-child-err").style.display="block"; return; }
+  const w=parseFloat(document.getElementById("nc-weight").value)||0;
+  const h=parseFloat(document.getElementById("nc-height").value)||0;
+  const child={
+    id:genId(),name,dob,gender:document.getElementById("nc-gender").value,
+    bloodGroup:document.getElementById("nc-blood").value,weight:w,height:h,
+    allergies:document.getElementById("nc-allergies").value,notes:document.getElementById("nc-notes").value,
+    vaccinesGiven:[],healthRecords:[],mentalRecords:[],
+    weightHistory:w?[{date:todayStr(),value:w}]:[],
+    heightHistory:h?[{date:todayStr(),value:h}]:[],
+  };
+  children=[...children,child];
+  saveChildren();
+  document.getElementById("add-child-modal").style.display="none";
+  selectedChildId=child.id;
+  updateVaccineBadge();
+  renderChildrenPage();
+}
+function saveEditChild(id) {
+  const c=getChild(id);
+  const w=parseFloat(document.getElementById("nc-weight").value)||c.weight;
+  const h=parseFloat(document.getElementById("nc-height").value)||c.height;
+  const updated={...c,
+    name:document.getElementById("nc-name").value.trim()||c.name,
+    gender:document.getElementById("nc-gender").value,
+    bloodGroup:document.getElementById("nc-blood").value,
+    weight:w,height:h,
+    allergies:document.getElementById("nc-allergies").value,
+    notes:document.getElementById("nc-notes").value,
+  };
+  updateChild(updated);
+  document.getElementById("add-child-modal").style.display="none";
+  document.querySelector("#add-child-modal .modal-box h3").textContent="👶 Add New Child";
+  document.querySelector("#add-child-modal .btn-primary").setAttribute("onclick","saveNewChild()");
+  renderChildDetail(id);
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// VACCINES PAGE
+// ═══════════════════════════════════════════════════════════════════════════
+function renderVaccineSelects() {
+  const sel=document.getElementById("vaccine-child-select");
+  sel.innerHTML=`<option value="">-- Select a child --</option>`+children.map(c=>`<option value="${c.id}">${c.name}</option>`).join("");
+  if(selectedChildId) sel.value=selectedChildId;
+  renderVaccinePage();
+}
+function renderVaccinePage() {
+  const id=document.getElementById("vaccine-child-select").value;
+  const content=document.getElementById("vaccine-content");
+  if(!id) { content.innerHTML=`<div class="empty-state"><div class="empty-icon">💉</div><p>Select a child to view vaccination records.</p></div>`; return; }
+  const c=getChild(id); if(!c) return;
+  const given=c.vaccinesGiven||[];
+  const overdue=getOverdue(c.dob,given);
+  const upcoming=getUpcoming(c.dob,given);
+  let html="";
+  if(overdue.length) {
+    html+=`<div class="section-card" style="margin-bottom:20px;">
+      <div class="section-title" style="color:var(--rose);">🚨 Overdue Vaccines (${overdue.length})</div>
+      ${overdue.map(v=>`<div class="vaccine-row overdue">
+        <div><div style="font-weight:700;">${v.vaccine}</div><div style="font-size:12px;color:var(--muted);">${v.desc} · Due at ${ageAtMonths(v.ageMonths)}</div></div>
+        <button class="btn btn-danger btn-sm" onclick="markVaccineGiven('${c.id}','${v.vaccine}')">Mark Given</button>
+      </div>`).join("")}
+    </div>`;
+  }
+  if(upcoming.length) {
+    html+=`<div class="section-card" style="margin-bottom:20px;">
+      <div class="section-title" style="color:var(--amber);">📅 Due Soon — Next 3 Months (${upcoming.length})</div>
+      ${upcoming.map(v=>`<div class="vaccine-row upcoming">
+        <div><div style="font-weight:700;">${v.vaccine}</div><div style="font-size:12px;color:var(--muted);">${v.desc} · Due at ${ageAtMonths(v.ageMonths)}</div></div>
+        <button class="btn btn-sm" style="background:var(--amber);color:#fff;" onclick="markVaccineGiven('${c.id}','${v.vaccine}')">Mark Given</button>
+      </div>`).join("")}
+    </div>`;
+  }
+  html+=`<div class="section-card">
+    <div class="section-title">📋 Full Vaccination Schedule</div>
+    ${VACCINE_SCHEDULE.map(v=>{
+      const isGiven=given.includes(v.vaccine);
+      return `<div class="vaccine-row ${isGiven?"given":"normal"}">
+        <div style="display:flex;align-items:center;gap:12px;">
+          <span style="font-size:20px;">${isGiven?"✅":"⬜"}</span>
+          <div><div style="font-weight:700;font-size:14px;">${v.vaccine}</div><div style="font-size:12px;color:var(--muted);">${v.desc} · ${ageAtMonths(v.ageMonths)}</div></div>
+        </div>
+        ${isGiven?`<span class="badge badge-success">Given ✓</span>`:`<button class="btn btn-secondary btn-sm" onclick="markVaccineGiven('${c.id}','${v.vaccine}')">Mark Given</button>`}
+      </div>`;
+    }).join("")}
+  </div>`;
+  content.innerHTML=html;
+}
+function markVaccineGiven(childId,vaccine) {
+  const c=getChild(childId);
+  updateChild({...c,vaccinesGiven:[...(c.vaccinesGiven||[]),vaccine]});
+  updateVaccineBadge();
+  renderVaccinePage();
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// HEALTH PAGE
+// ═══════════════════════════════════════════════════════════════════════════
+function renderHealthSelects() {
+  const sel=document.getElementById("health-child-select");
+  sel.innerHTML=`<option value="">-- Select a child --</option>`+children.map(c=>`<option value="${c.id}">${c.name}</option>`).join("");
+  if(selectedChildId) sel.value=selectedChildId;
+  renderHealthPage();
+}
+function renderHealthPage() {
+  const id=document.getElementById("health-child-select").value;
+  const content=document.getElementById("health-content");
+  if(!id) { content.innerHTML=`<div class="empty-state"><div class="empty-icon">📊</div><p>Select a child to view health records.</p></div>`; return; }
+  const c=getChild(id);
+  content.innerHTML=`
+    <div class="chart-grid">
+      <div class="chart-card"><h5>⚖️ Weight Trend</h5>${sparklineSVG(c.weightHistory,"#3b82f6","kg")}</div>
+      <div class="chart-card"><h5>📏 Height Trend</h5>${sparklineSVG(c.heightHistory,"#10b981","cm")}</div>
+    </div>
+    <div class="section-card" style="margin-bottom:20px;">
+      <div class="section-title">🩺 Physical Health Records (${c.healthRecords?.length||0})</div>
+      ${!(c.healthRecords?.length)?`<div class="empty-state"><p>No physical records. Add from Children › Records tab.</p></div>`
+        :c.healthRecords.map(r=>`<div class="record-card"><div style="display:flex;justify-content:space-between;"><div class="record-title">${r.title}</div><span class="child-meta">${r.date}</span></div>${r.doctor?`<div class="record-meta">👨‍⚕️ ${r.doctor}</div>`:""} ${r.diagnosis?`<div class="record-meta" style="color:var(--rose);">🔍 ${r.diagnosis}</div>`:""} ${r.desc?`<div class="record-meta">${r.desc}</div>`:""}</div>`).join("")}
+    </div>
+    <div class="section-card">
+      <div class="section-title">🧠 Mental Health Records (${c.mentalRecords?.length||0})</div>
+      ${!(c.mentalRecords?.length)?`<div class="empty-state"><p>No mental health records. Add from Children › Records tab.</p></div>`
+        :c.mentalRecords.map(r=>`<div class="record-card"><div style="display:flex;justify-content:space-between;"><div class="record-title">${r.title}</div><span class="child-meta">${r.date}</span></div>${r.doctor?`<div class="record-meta">👨‍⚕️ ${r.doctor}</div>`:""} ${r.diagnosis?`<div class="record-meta" style="color:var(--rose);">🔍 ${r.diagnosis}</div>`:""} ${r.desc?`<div class="record-meta">${r.desc}</div>`:""}</div>`).join("")}
+    </div>`;
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// DOCTORS PAGE
+// ═══════════════════════════════════════════════════════════════════════════
+function setDocFilter(f,btn) {
+  docFilter=f;
+  document.querySelectorAll(".tab-group .tab-btn").forEach(b=>b.classList.remove("active"));
+  btn.classList.add("active");
+  renderDoctors();
+}
+function renderDoctors() {
+  const search=(document.getElementById("doc-search")||{}).value||"";
+  const list=DOCTORS.filter(d=>{
+    const m=d.name.toLowerCase().includes(search.toLowerCase())||d.spec.toLowerCase().includes(search.toLowerCase());
+    if(docFilter==="emergency") return d.emergency&&m;
+    if(docFilter==="available") return d.available&&m;
+    return m;
+  });
+  document.getElementById("doctors-grid").innerHTML=list.map(d=>`
+    <div class="doctor-card ${d.emergency?"emergency":""}">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;">
+        <div class="doctor-avatar">👨‍⚕️</div>
+        <div>
+          <div style="font-weight:700;color:var(--navy);">${d.name}</div>
+          <div style="font-size:12px;color:var(--teal);font-weight:600;">${d.spec}</div>
+        </div>
+      </div>
+      <div style="font-size:13px;color:var(--slate);margin-bottom:4px;">🏥 ${d.hospital}</div>
+      <div style="font-size:13px;color:var(--slate);margin-bottom:10px;">⭐ ${d.rating} rating</div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;">
+        <span class="pill ${d.available?"pill-green":"pill-red"}">${d.available?"✅ Available":"❌ Unavailable"}</span>
+        ${d.emergency?`<span class="pill pill-red">🚨 Emergency</span>`:""}
+      </div>
+      <a href="tel:${d.phone}" class="btn btn-primary btn-sm" style="display:block;text-align:center;">📞 ${d.phone}</a>
+    </div>`).join("")||`<div class="empty-state" style="grid-column:1/-1;"><p>No doctors match your filter.</p></div>`;
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// APPOINTMENTS PAGE
+// ═══════════════════════════════════════════════════════════════════════════
+function renderAppointmentsPage() {
+  document.getElementById("appt-form-grid").innerHTML=`
+    <div class="form-group"><label class="field-label">Child *</label>
+      <select class="field" id="appt-child"><option value="">-- Select child --</option>${children.map(c=>`<option value="${c.id}">${c.name}</option>`).join("")}</select>
+    </div>
+    <div class="form-group"><label class="field-label">Doctor *</label>
+      <select class="field" id="appt-doctor"><option value="">-- Select doctor --</option>${DOCTORS.map(d=>`<option value="${d.name}">${d.name} — ${d.spec}</option>`).join("")}</select>
+    </div>
+    <div class="form-group"><label class="field-label">Date *</label><input class="field" id="appt-date" type="date" value="${todayStr()}"></div>
+    <div class="form-group"><label class="field-label">Time</label><input class="field" id="appt-time" type="time" value="10:00"></div>
+    <div class="form-group"><label class="field-label">Type</label>
+      <select class="field" id="appt-type"><option value="consultation">Consultation</option><option value="followup">Follow-up</option><option value="vaccination">Vaccination</option><option value="emergency">Emergency</option></select>
+    </div>
+    <div class="form-group"><label class="field-label">Reason</label><input class="field" id="appt-reason" placeholder="Reason for visit"></div>`;
+  renderAppointmentsList();
+}
+function bookAppointment() {
+  const childId=document.getElementById("appt-child").value;
+  const doctor=document.getElementById("appt-doctor").value;
+  const date=document.getElementById("appt-date").value;
+  if(!childId||!doctor||!date) return;
+  const child=getChild(childId);
+  appointments=[...appointments,{id:genId(),childId,childName:child?.name,doctor,date,time:document.getElementById("appt-time").value,type:document.getElementById("appt-type").value,reason:document.getElementById("appt-reason").value,status:"upcoming"}];
+  saveAppts();
+  renderAppointmentsList();
+}
+function updateApptStatus(id,status) {
+  appointments=appointments.map(a=>a.id===id?{...a,status}:a);
+  saveAppts();
+  renderAppointmentsList();
+}
+function renderAppointmentsList() {
+  const upcoming=appointments.filter(a=>a.status==="upcoming");
+  const past=appointments.filter(a=>a.status!=="upcoming");
+  const el=document.getElementById("appointments-list");
+  el.innerHTML=`
+    <div class="section-card" style="margin-bottom:20px;">
+      <div class="section-title">📋 Upcoming Appointments (${upcoming.length})</div>
+      ${!upcoming.length?`<div class="empty-state"><p>No upcoming appointments.</p></div>`
+        :upcoming.map(a=>`<div class="appt-card" style="border-left:3px solid var(--teal);">
+          <div>
+            <div style="font-weight:700;color:var(--navy);">${a.childName} — ${a.doctor}</div>
+            <div style="font-size:13px;color:var(--muted);">📅 ${a.date} at ${a.time} · <span class="badge badge-info">${a.type}</span></div>
+            ${a.reason?`<div style="font-size:13px;color:var(--slate);margin-top:4px;">📌 ${a.reason}</div>`:""}
+          </div>
+          <div style="display:flex;gap:6px;flex-shrink:0;">
+            <button class="btn btn-success btn-sm" onclick="updateApptStatus('${a.id}','completed')">✓ Done</button>
+            <button class="btn btn-danger btn-sm" onclick="updateApptStatus('${a.id}','cancelled')">✕ Cancel</button>
+          </div>
+        </div>`).join("")}
+    </div>
+    ${past.length?`<div class="section-card">
+      <div class="section-title">📁 Past Appointments</div>
+      ${past.map(a=>`<div class="appt-card" style="border-left:3px solid ${a.status==="completed"?"var(--green)":"var(--rose)"};opacity:0.75;">
+        <div><div style="font-weight:600;color:var(--navy);">${a.childName} — ${a.doctor}</div>
+        <div style="font-size:13px;color:var(--muted);">📅 ${a.date} · <span class="badge ${a.status==="completed"?"badge-success":"badge-danger"}">${a.status}</span></div></div>
+      </div>`).join("")}
+    </div>`:""}`;
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// BOOT
+// ═══════════════════════════════════════════════════════════════════════════
+window.addEventListener("DOMContentLoaded",()=>{
+  if(currentUser) {
+    document.getElementById("auth-screen").style.display="none";
+    document.getElementById("app").style.display="flex";
+    document.getElementById("topbar").style.display="flex";
+    document.getElementById("user-avatar").textContent=currentUser.name[0].toUpperCase();
+    document.getElementById("user-name-display").textContent=currentUser.name;
+    document.getElementById("user-contact-display").textContent=currentUser.email||currentUser.phone;
+    initApp();
+  }
+  // Enter key on auth
+  document.addEventListener("keydown",e=>{ if(e.key==="Enter"&&document.getElementById("auth-screen").style.display!=="none") handleAuth(); });
+});
+</script>
+</body>
+</html>
